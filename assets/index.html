@@ -6,14 +6,15 @@
 :root{color-scheme:light dark;
 --bg:#f5f4f0;--ink:#1c1b18;--mute:#65625a;--line:#dedbd2;--soft:#ebe9e2;--raise:#fff;
 --d1:#e9e6de;--d2:#dedad0;--d3:#d2cdc1;--other:#efede6;
---safe:#187a45;--safe-t:#c5e6d1;--safe-i:#0f5a31;--rev:#a85408;--rev-t:#f7ddb8;--rev-i:#7a3c04;--own-t:#cfdcf0;--own-i:#234a80;--bad:#b3261e;--on:#fff}
+--safe:#187a45;--safe-t:#c5e6d1;--safe-i:#0f5a31;--rev:#a85408;--rev-t:#f7ddb8;--rev-i:#7a3c04;--own-t:#cfdcf0;--own-i:#234a80;--cmd-t:#e4d9ee;--cmd-i:#57367c;--bad:#b3261e;--on:#fff}
 @media (prefers-color-scheme:dark){:root{
 --bg:#161513;--ink:#eeebe3;--mute:#a5a196;--line:#34322d;--soft:#23211e;--raise:#201f1c;
 --d1:#25231f;--d2:#312f2a;--d3:#3e3b35;--other:#1e1c1a;
---safe:#4fc583;--safe-t:#1d4730;--safe-i:#b7edcd;--rev:#f0a24a;--rev-t:#54370f;--rev-i:#ffdcae;--own-t:#28405f;--own-i:#cfe0fa;--bad:#ff8f85;--on:#10110f}}
+--safe:#4fc583;--safe-t:#1d4730;--safe-i:#b7edcd;--rev:#f0a24a;--rev-t:#54370f;--rev-i:#ffdcae;--own-t:#28405f;--own-i:#cfe0fa;--cmd-t:#443156;--cmd-i:#e6d6f8;--bad:#ff8f85;--on:#10110f}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+.s,.free b,#keys,.act b,.c .n span,dialog li>:last-child,#wn,#dp{font-variant-numeric:tabular-nums}
 h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -52,20 +53,21 @@ section{min-width:0;min-height:0;display:flex;flex-direction:column}
 .c.k2{background:var(--d2)}.c.k3{background:var(--d3)}.c.o{background:var(--other);color:var(--mute)}
 button.c{cursor:zoom-in}button.c.r{cursor:pointer}
 .c .n{position:absolute;inset:5px 7px auto;display:flex;gap:6px;white-space:nowrap;pointer-events:none}
-.c .n b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.c .n span{opacity:.78;flex:none}
+.c .n b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.c .n span{opacity:.86;flex:none}
+.c .f{position:absolute;inset:0}.c.full{color:var(--on)}.mv .n{opacity:0}.layer .n{transition:opacity .14s}
 .c.leaf .n{display:block}.c.leaf .n b,.c.leaf .n span{display:block}
-.c.safe{background:var(--safe-t);color:var(--safe-i)}.c.rev{background:var(--rev-t);color:var(--rev-i)}.c.own{background:var(--own-t);color:var(--own-i)}
+.c.safe{background:var(--safe-t);color:var(--safe-i)}.c.rev{background:var(--rev-t);color:var(--rev-i)}.c.own{background:var(--own-t);color:var(--own-i)}.c.cmd{background:var(--cmd-t);color:var(--cmd-i)}
 .c.safe.on{background:var(--safe);color:var(--on)}.c.rev.on{background:var(--rev);color:var(--on)}
 .c.gone{background:repeating-linear-gradient(-45deg,var(--other) 0 6px,var(--d1) 6px 12px);color:var(--mute)}
-.c.hot{box-shadow:inset 0 0 0 2.5px var(--ink);z-index:2}
-button.c:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}button.c:focus-visible{outline-offset:-3px}
+.c.hot{outline:2.5px solid var(--ink);outline-offset:-2.5px;z-index:2}
+button.c:hover{outline:1.5px solid var(--ink);outline-offset:-1.5px}button.c:focus-visible{outline-offset:-3px}
 #map .nil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--soft);color:var(--mute);padding:24px}
 .keys.map{margin-top:10px}
 #tip{position:fixed;z-index:9;max-width:360px;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 11px;font-size:12.5px;pointer-events:none;overflow-wrap:anywhere}
 #tip p{opacity:.8}
 
 /* la liste */
-#list{overflow:auto;flex:1;min-height:0;margin:0 -10px;padding:0 10px;scrollbar-gutter:stable}
+#list{overflow:auto;flex:1;min-height:0;margin:0 -24px 0 -10px;padding:0 calc(24px - min(24px,var(--sb,0px))) 0 10px;scrollbar-gutter:stable}
 .gh{position:sticky;top:0;z-index:1;background:var(--bg);display:grid;grid-template-columns:22px 1fr auto;gap:0 8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-weight:650}
 .gh.nock{grid-template-columns:1fr auto}.gh small{font-weight:400;font-size:12.5px;color:var(--mute);margin-left:6px}
 .g{margin-bottom:20px}.g .why{color:var(--mute);font-size:12.5px;padding:7px 0 3px}
@@ -89,9 +91,9 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
 dialog h2{font-size:20px;font-weight:660;letter-spacing:-.01em}dialog>p{margin-top:6px;color:var(--mute)}
 dialog ul{list-style:none;margin:14px 0 18px;padding:0;overflow:auto;border-block:1px solid var(--line)}
 dialog li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:0 8px;padding:7px 2px}dialog li+li{border-top:1px solid var(--line)}
-dialog li .p{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}dialog li .st{color:var(--safe);font-weight:700}dialog li.ko .st,dialog li.ko .m{color:var(--bad)}
+dialog li .p{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}dialog li .st{color:var(--safe);font-weight:700}dialog .btn.stop{border-color:var(--mute)}dialog li.ko .st,dialog li.ko .m{color:var(--bad)}
 dialog .row{display:flex;justify-content:flex-end;gap:10px}
-.spin{display:block;width:12px;height:12px;margin-top:4px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.spin{display:block;box-sizing:border-box;width:14px;height:14px;flex:none;margin-top:3px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
 
 #wait{min-height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;padding:24px}
 #wait b{font-size:44px;font-weight:680;letter-spacing:-.025em;line-height:1.1}
@@ -135,7 +137,7 @@ const GROUPS=[
  {k:'rev',t:'À examiner',why:'Récupérables aussi, mais au prix d’un long téléchargement ou d’une réinstallation.',f:r=>DEL.has(r.a)&&r.c!=='safe'},
  {k:'cmd',t:'Par une commande',why:'À lancer toi-même dans un terminal : l’application n’exécute rien.',f:r=>r.a==='cmd'},
  {k:'own',t:'À trier toi-même',why:'Tes fichiers. L’application ouvre le dossier et n’y touche jamais.',f:r=>r.a==='open'}];
-const kind=r=>r.a==='open'?'own':r.c==='safe'?'safe':'rev';
+const kind=r=>r.a==='open'?'own':r.a==='cmd'?'cmd':r.c==='safe'?'safe':'rev';
 const chosen=()=>D.recs.filter(r=>sel.has(r.id)&&!done.has(r.id));
 
 async function load(){
@@ -158,7 +160,7 @@ function totals(){
  const w=[used-home,rest,bin,s];[...$('bar').children].forEach((e,i)=>e.style.flexBasis=(D.total?w[i]/D.total*100:0)+'%');
  const key=(bg,t)=>`<span><i class="sw" style="background:${bg}"></i>${t}</span>`;
  $('keys').innerHTML=key('var(--d3)',`système et le reste du disque, ${fmt(used-home)}`)+key('color-mix(in srgb,var(--mute) 62%,var(--bg))',`ton dossier personnel, ${fmt(home)}`)+
-  (bin?key('repeating-linear-gradient(-45deg,var(--safe) 0 3px,var(--safe-t) 3px 6px)',`dans la Corbeille, ${fmt(bin)}`):'')+(s?key('var(--safe)',`sélection, ${fmt(s)}`):'')+key('var(--soft);box-shadow:inset 0 0 0 1px var(--mute)',`libre, sur ${fmt(D.total)}`);
+  (bin?key('repeating-linear-gradient(-45deg,var(--safe) 0 3px,var(--safe-t) 3px 6px)',`dans la Corbeille, ${fmt(bin)}`):'')+(s?key('var(--safe)',`sélection, ${fmt(s)}`):'')+key('var(--soft);box-shadow:inset 0 0 0 1px var(--mute)',`libre, ${fmt(D.free)} sur ${fmt(D.total)}`);
  const n=chosen().length;$('go').disabled=!n;$('sel').innerHTML=n?`<b>${fmt(s)}</b>${plural(n,'élément')} à la Corbeille, récupérables`:'<b>Rien de coché</b>Coche ce qui peut partir';
 }
 
@@ -181,13 +183,30 @@ function place(kids,x,y,w,h,level,recs,out){
  for(const b of squarify(kids,x,y,w,h)){
   const c=b.e,X=b.x+GAP/2,Y=b.y+GAP/2,W=b.w-GAP,H=b.h-GAP;if(W<3||H<3)continue;
   const r=recs.get(c.p),inside=c.c&&level<DEEP&&W>(level<3?84:104)&&H>(level<3?64:78)&&!(r&&r.a!=='open');
-  out.push({c,r,x:X,y:Y,w:W,h:H,level,inside});
+  out.push({c,r,x:X,y:Y,w:W,h:H,level,inside,sib:kids});
   if(inside)place(c.c.filter(k=>k.s>0),X+3,Y+HEAD,W-6,H-HEAD-3,level+1,recs,out);
  }
 }
+/* Une case fermée se remplit à hauteur de ce qu’elle cache : coché en plein, le reste en teinte. */
+const FILL=[['var(--safe)',r=>sel.has(r.id)&&kind(r)==='safe'],['var(--rev)',r=>sel.has(r.id)],['var(--safe-t)',r=>kind(r)==='safe'],['var(--rev-t)',r=>kind(r)==='rev'],['var(--cmd-t)',r=>kind(r)==='cmd'],['var(--own-t)',r=>kind(r)==='own']];
+function hidden(q){
+ const base=q.c.o?q.c.p.slice(0,-1):q.c.p+'/',near=q.c.o?q.sib.filter(k=>k!==q.c).map(k=>k.p):[];
+ return D.recs.filter(r=>r.p.startsWith(base)&&!done.has(r.id)&&!near.some(p=>r.p===p||r.p.startsWith(p+'/')));
+}
 function paint(q){
- const {c,r}=q,el=q.el;const gone=r&&done.has(r.id);
- el.className='c'+(q.level>1?' k'+(q.level%2?3:2):'')+(q.inside?'':' leaf')+(c.o?' o':'')+(r?gone?' gone':' r '+kind(r)+(sel.has(r.id)?' on':''):'');
+ const {c,r}=q,el=q.el;const gone=r&&done.has(r.id);let full='';
+ if(q.in){
+  const flat=q.h<64&&q.w>q.h,len=flat?q.w:q.h,lab=q.w<=44||q.h<=22?0:flat?64:40,left=q.in.filter(x=>!done.has(x.id)),bands=[];let y=0;
+  FILL.forEach(([bg,is],i)=>{
+   const got=left.filter(is);if(!got.length)return;got.forEach(x=>left.splice(left.indexOf(x),1));
+   let to=Math.min(len,y+Math.max(sum(got)/c.s*len,3));
+   if(i<2&&to>len-lab)to=to>.85*len?len:Math.max(y,len-lab,Math.min(6,to)); // un aplat foncé ne coupe pas le texte en deux
+   if(i<2&&to===len)full=' full';
+   bands.push(`${bg} ${y.toFixed(1)}px ${to.toFixed(1)}px`);y=to});
+  let f=el.querySelector('.f');if(!f&&y){f=document.createElement('i');f.className='f';el.prepend(f)}
+  if(f)f.style.background=y?`linear-gradient(to ${flat?'left':'top'},${bands.join(',')},transparent ${y.toFixed(1)}px)`:'none'
+ }
+ el.className='c'+(q.level>1?' k'+(q.level%2?3:2):'')+(q.inside?'':' leaf')+(c.o?' o':'')+full+(r?gone?' gone':' r '+kind(r)+(sel.has(r.id)?' on':''):'');
 }
 function draw(from){
  const n=stack[stack.length-1],map=$('map'),W=map.clientWidth,H=map.clientHeight;
@@ -201,6 +220,7 @@ function draw(from){
   if(act){el.type='button';el.tabIndex=q.level>1?-1:0;el.setAttribute('aria-label',`${q.c.n}, ${fmt(q.c.s)}${q.r?', '+q.r.t:''}`)}
   el.style.cssText=`left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
   if(q.w>44&&q.h>(q.inside?0:22))el.innerHTML=`<span class="n"><b>${esc(q.c.n)}</b>${q.inside?q.w>130?`<span>${fmt(q.c.s)}</span>`:'':q.h>38?`<span>${fmt(q.c.s)}</span>`:''}</span>`;
+  if(!q.inside&&(!q.r||q.r.a==='open')){const a=hidden(q);if(a.length)q.in=a}
   paint(q);layer.append(el);
  }
  const old=map.querySelector('.layer:last-of-type');map.append(layer);
@@ -209,8 +229,10 @@ function draw(from){
  if(!from||matchMedia('(prefers-reduced-motion:reduce)').matches||!layer.animate){old.remove();return}
  // Entrer : la case touchée grandit jusqu’à remplir la carte. Sortir : la carte rentre dans sa case.
  const small=`translate(${from.x}px,${from.y}px) scale(${from.w/W},${from.h/H})`,o={duration:260,easing:'cubic-bezier(.3,.7,.2,1)'};
- if(from.out){layer.style.zIndex=0;old.style.zIndex=1;old.animate([{transform:'none',opacity:1},{transform:small,opacity:0}],o).onfinish=()=>old.remove()}
- else{old.style.zIndex=0;layer.style.zIndex=1;layer.animate([{transform:small,opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],o).onfinish=()=>old.remove()}
+ // Les noms s’effacent pendant le mouvement : étirés avec leur case, ils seraient illisibles.
+ layer.classList.add('mv');old.classList.add('mv');const end=()=>{old.remove();layer.classList.remove('mv')};
+ if(from.out){layer.style.zIndex=0;old.style.zIndex=1;old.animate([{transform:'none',opacity:1},{opacity:1,offset:.6},{transform:small,opacity:0}],o).onfinish=end}
+ else{old.style.zIndex=0;layer.style.zIndex=1;layer.animate([{transform:small,opacity:0},{opacity:1,offset:.2},{transform:'none',opacity:1}],o).onfinish=end}
 }
 function enter(q){
  // Le chemin entre le dossier affiché et la case touchée, qui peut être plusieurs niveaux plus bas.
@@ -233,7 +255,7 @@ function tip(q,e){
  const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-w-8))+'px';t.style.top=(e.clientY+20+h>innerHeight?e.clientY-h-12:e.clientY+20)+'px';
 }
 $('map').onpointermove=e=>{if(e.pointerType!=='touch')tip(at(e),e)};$('map').onpointerleave=()=>tip();
-$('legend').innerHTML=[['linear-gradient(135deg,var(--safe) 50%,var(--rev) 50%)','coché'],['var(--safe-t)','sans risque'],['var(--rev-t)','à examiner'],['var(--own-t)','à trier toi-même'],['var(--d2)','le reste']].map(([v,t])=>`<span><i class="sw" style="background:${v}"></i>${t}</span>`).join('');
+$('legend').innerHTML=[['linear-gradient(135deg,var(--safe) 50%,var(--rev) 50%)','coché'],['var(--safe-t)','sans risque'],['var(--rev-t)','à examiner'],['var(--cmd-t)','par une commande'],['var(--own-t)','à trier toi-même'],['var(--d2)','le reste']].map(([v,t])=>`<span><i class="sw" style="background:${v}"></i>${t}</span>`).join('');
 /* Survoler une ligne montre sa case, ou le dossier visible qui la contient. */
 let hot=null;
 function light(r){if(hot)hot.classList.remove('hot');hot=null;if(!r)return;let best=null;for(const q of drawn)if(!q.c.o&&(q.c.p===r.p||r.p.startsWith(q.c.p+'/'))&&(!best||q.c.p.length>best.c.p.length))best=q;if(best)(hot=best.el).classList.add('hot')}
@@ -257,6 +279,7 @@ function list(){
  const no=D.deniedCount?`<details class="g"><summary>Non analysé : ${plural(D.deniedCount,'dossier')}</summary><p class="why">${D.os==='macos'?'macOS a refusé l’accès. Pour les compter : Réglages › Confidentialité et sécurité › Accès complet au disque, puis ajoute ton terminal et relance.':'Le système a refusé l’accès à ces dossiers.'}</p>${D.denied.map(p=>`<div class="it nock"><div class="p">${esc(p)}</div></div>`).join('')}${D.deniedCount>D.denied.length?`<p class="why">et ${D.deniedCount-D.denied.length} autres.</p>`:''}</details>`:'';
  $('list').innerHTML=(D.recs.length?'':'<div class="g"><div class="gh nock"><span>Rien à nettoyer</span></div><p class="why">Aucun cache ni build de plus de 20&nbsp;Mo dans ton dossier personnel.</p></div>')+html+(off?`<details class="g"><summary>Jamais proposé</summary>${off}</details>`:'')+no;
  document.querySelector('.act').hidden=!D.recs.some(r=>DEL.has(r.a));heads();
+ L.style.setProperty('--sb',L.offsetWidth-L.clientWidth+'px');
 }
 function heads(){document.querySelectorAll('[data-all]').forEach(b=>{const l=D.recs.filter(r=>GROUPS.find(g=>g.k===b.dataset.all).f(r)&&!done.has(r.id)),n=l.filter(r=>sel.has(r.id)).length;b.checked=!!l.length&&n===l.length;b.indeterminate=n>0&&n<l.length})}
 const L=$('list');
@@ -270,28 +293,30 @@ L.onpointerover=e=>{const r=e.target.closest('[data-r]');light(r&&D.recs.find(x=
 function reveal(r){const el=L.querySelector(`[data-r="${r.id}"]`);if(!el)return;el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');const b=el.querySelector('input,button');if(b)b.focus({preventScroll:true})}
 
 // --- mettre à la Corbeille ---
-let busy=false;
+let busy=false,halt=false;
 $('go').onclick=()=>{
  const l=chosen();if(!l.length)return;
  $('dt').textContent=`Mettre ${fmt(sum(l))} à la Corbeille ?`;$('dp').textContent=`${plural(l.length,'élément')}. Tu peux les récupérer tant que la Corbeille n’est pas vidée.`;
  $('dl').innerHTML=l.map(r=>`<li data-l="${r.id}"><span class="st"></span><div>${esc(r.t)}<div class="p">${esc(r.p)}</div></div><span>${fmt(r.s)}</span></li>`).join('');$('dl').scrollTop=0;
- $('dn').hidden=false;$('dn').textContent='Annuler';$('dy').hidden=$('dy').disabled=false;$('dy').textContent='Mettre à la Corbeille';$('dlg').showModal();$('dn').focus();
+ $('dn').hidden=false;$('dn').textContent='Annuler';$('dy').hidden=$('dy').disabled=false;$('dy').textContent='Mettre à la Corbeille';$('dy').onclick=run;$('dlg').showModal();$('dn').focus();
 };
-$('dn').onclick=()=>$('dlg').close();$('dlg').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-$('dy').onclick=async()=>{
- const l=chosen();busy=true;$('dy').disabled=true;$('dn').hidden=true;let ok=0,size=0,n=0;
- for(const r of l){ // un par un : on voit où ça en est, et un échec n’arrête pas le reste
-  const li=$('dl').querySelector(`[data-l="${r.id}"]`),st=li.querySelector('.st');st.innerHTML='<i class="spin"></i>';$('dy').textContent=`${++n} sur ${l.length}…`;li.scrollIntoView({block:'nearest'});
+const cancel=()=>{if(!busy)return $('dlg').close();halt=true;$('dn').disabled=true;$('dn').textContent='Arrêt après celui-ci…'};
+$('dn').onclick=cancel;$('dlg').addEventListener('cancel',e=>{if(busy){e.preventDefault();cancel()}});
+async function run(){
+ const l=chosen();busy=true;halt=false;$('dy').hidden=true;$('dn').textContent='Arrêter';$('dn').focus();$('dt').textContent='Mise à la Corbeille';let ok=0,size=0,n=0;
+ for(const r of l){if(halt)break; // un par un : on voit où ça en est, et un échec n’arrête pas le reste
+  const li=$('dl').querySelector(`[data-l="${r.id}"]`),st=li.querySelector('.st');st.innerHTML='<i class="spin"></i>';$('dp').textContent=`${++n} sur ${l.length}${size?`, ${fmt(size)} déjà déplacés`:''}`;li.scrollIntoView({block:'nearest'});
   let x;try{x=(await api('/api/trash',{ids:[r.id]})).results[0]}catch(e){x={ok:false,msg:e.message}}
   sel.delete(r.id);if(x.ok){done.add(r.id);failed.delete(r.id);ok++;size+=r.s}else failed.set(r.id,x.msg||'erreur inconnue');
   st.textContent=x.ok?'✓':'✕';li.classList.toggle('ko',!x.ok);if(x.msg)li.children[1].insertAdjacentHTML('beforeend',`<div class="p m">${esc(x.msg)}</div>`);
  }
- busy=false;const ko=l.length-ok;
+ busy=false;const ko=n-ok,rest=l.length-n;
  $('dt').textContent=ok?`${fmt(size)} dans la Corbeille`:'Rien n’a été déplacé';
- $('dp').textContent=(ok?'Vide la Corbeille pour récupérer la place.':'')+(ko?` ${plural(ko,'élément')} ${ko>1?'n’ont':'n’a'} pas pu être ${ko>1?'déplacés':'déplacé'} : la raison est dans la liste.`:'');
+ $('dp').textContent=(ok?'Vide la Corbeille pour récupérer la place.':'')+(ko?` ${plural(ko,'élément')} ${ko>1?'n’ont':'n’a'} pas pu être ${ko>1?'déplacés':'déplacé'} : la raison est dans la liste.`:'')+(rest?` Arrêté avant la fin : ${plural(rest,'élément')} ${rest>1?'n’ont':'n’a'} pas bougé.`:'');
  $('dl').scrollTop=0;const bad=$('dl').querySelector('.ko');if(bad)bad.scrollIntoView({block:'nearest'});
- $('dy').hidden=true;$('dn').hidden=false;$('dn').textContent='Fermer';$('dn').focus();list();drawn.forEach(paint);totals();
-};
+ $('dn').disabled=false;$('dn').textContent='Fermer';$('dn').focus();list();drawn.forEach(paint);totals();
+ if(ok){$('dy').textContent='Ouvrir la Corbeille';$('dy').hidden=$('dy').disabled=false;$('dy').onclick=()=>api('/api/open',{id:'trash'}).then(()=>$('dlg').close()).catch(e=>{$('dp').textContent=`Impossible d’ouvrir la Corbeille : ${e.message}`;$('dy').hidden=true})}
+}
 $('again').onclick=async()=>{try{await api('/api/rescan',{})}catch(e){stop(`Page expirée : relance l’application (${e.message}).`);return}$('ui').hidden=true;$('wait').hidden=false;load()};
 $('quit').onclick=()=>api('/api/quit',{}).catch(()=>{}).finally(()=>stop('Application arrêtée. Tu peux fermer cet onglet.'));
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(D&&!$('ui').hidden)draw()},60)});

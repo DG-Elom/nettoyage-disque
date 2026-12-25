@@ -281,17 +281,35 @@ fn empty(dir: &Path) -> Result<String, String> {
         }
     }
     if ok == 0 && skipped > 0 {
-        return Err(format!("{skipped} éléments en cours d'utilisation"));
+        return Err(format!("{skipped} éléments en cours d’utilisation"));
     }
     Ok(if skipped > 0 {
-        format!("{ok} éléments, {skipped} ignorés (en cours d'utilisation)")
+        format!("{ok} éléments, {skipped} ignorés (en cours d’utilisation)")
     } else {
         format!("{ok} éléments")
     })
 }
 
+/// Ce que le gestionnaire de fichiers du système appelle la Corbeille.
+fn trash_place(home: &Path) -> std::ffi::OsString {
+    if cfg!(target_os = "macos") {
+        home.join(".Trash").into()
+    } else if cfg!(windows) {
+        "shell:RecycleBinFolder".into()
+    } else {
+        "trash:///".into()
+    }
+}
+
 fn open_id(app: &Arc<Mutex<App>>, body: &Value) -> (u16, Value, bool) {
     let id = body.get("id").and_then(Value::as_str).unwrap_or("");
+    if id == "trash" {
+        let place = trash_place(&app.lock().unwrap().home);
+        return match open::that(place) {
+            Ok(()) => (200, json!({"ok": true}), false),
+            Err(e) => (500, json!({"error": e.to_string()}), false),
+        };
+    }
     let Some((_, p, _)) = resolve(&app.lock().unwrap(), id) else {
         return (400, json!({"error": format!("élément inconnu : {id}")}), false);
     };
