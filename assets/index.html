@@ -1,157 +1,299 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nettoyage du disque</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23a09b8f' d='M1 1h8v14H1z'/%3E%3Cpath fill='%23187a45' d='M10 1h5v8h-5z'/%3E%3Cpath fill='%23d98a2b' d='M10 10h5v5h-5z'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#f6f6f4;--card:#fff;--ink:#1d1d1b;--mute:#6b6b66;--line:#e4e4df;--safe:#1f8a4c;--safe-bg:#e3f4ea;--rev:#b86e00;--rev-bg:#fbefd9;--acc:#3b5bdb;--bad:#c92a2a;
---t1:#dfe3fb;--t2:#fbe0e6;--t3:#dcefe9;--t4:#fdebd3;--t5:#ece2fa;--t6:#e3eef9}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151514;--card:#1f1f1d;--ink:#ecece8;--mute:#9a9a93;--line:#33332f;--safe:#4cc27a;--safe-bg:#18301f;--rev:#e9a23b;--rev-bg:#33270f;--acc:#8ea2ff;--bad:#ff8787;
---t1:#2a2f52;--t2:#4a2a33;--t3:#21403a;--t4:#4a3820;--t5:#3a2d52;--t6:#22384d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","Inter",Roboto,sans-serif}
-.wrap{max-width:1400px;margin:0 auto;padding:20px 16px}
-h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mute);margin-bottom:16px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.k .l{color:var(--mute);font-size:12px;display:flex;align-items:center;gap:6px}.k .v{font-size:26px;font-weight:650;margin-top:4px}.k .v small{font-size:12px;font-weight:400;color:var(--mute);margin-left:6px}.k .dn{font-size:11px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.main{display:grid;grid-template-columns:1fr 420px;gap:12px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
-.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ph h2{font-size:15px;margin:0}
-.crumb{color:var(--mute);font-size:12px;margin-bottom:8px;display:flex;gap:4px;flex-wrap:wrap}.crumb a{color:var(--acc);cursor:pointer}
-#tm{position:relative;height:620px;border-radius:8px;overflow:hidden}
-.cell{position:absolute;border:1px solid var(--card);border-radius:6px;padding:6px 7px;overflow:hidden;cursor:pointer;font-size:12px;transition:filter .1s}
-.cell:hover{filter:brightness(.94)}.cell b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cell span{color:var(--mute);font-size:11px}
-.cell.leaf{cursor:default}.cell.o{opacity:.6}
-.cell.hs{background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--safe) 22%,transparent) 6px 8px)!important;outline:2px solid var(--safe);outline-offset:-2px}
-.cell.hr{background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--rev) 22%,transparent) 6px 8px)!important}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
-.sec{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:4px 8px;border-radius:6px;margin:10px 0 6px;display:flex;justify-content:space-between}
-.sec.safe{background:var(--safe-bg);color:var(--safe)}.sec.review{background:var(--rev-bg);color:var(--rev)}.sec.ex{background:var(--line);color:var(--mute)}
-.rec{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;padding:7px 4px;border-bottom:1px solid var(--line)}
-label.rec{cursor:pointer}label.rec:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)}
-.rec .t{font-weight:550}.rec .p{color:var(--mute);font-size:11px;word-break:break-all}.rec .n{font-size:11px;color:var(--mute)}.rec .s{font-weight:600;white-space:nowrap}
-.rec input{margin-top:3px;accent-color:var(--acc)}.rec.done{opacity:.5}.rec.done .t::after{content:" — dans la Corbeille ✓";font-weight:400;color:var(--safe)}
-.rec code{display:inline-block;margin-top:3px;font:11px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
-.mini{font-size:11px;padding:2px 8px;margin-top:4px}
-#recs{max-height:470px;overflow:auto}
-.bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font:11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all}
-pre:empty{display:none}.ko{color:var(--bad)}
-.warn{font-size:12px;color:var(--mute);margin-top:8px}
-#wait{padding:60px 0;text-align:center;color:var(--mute);font-size:15px}
-@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}#tm{height:420px}}
-</style></head><body><div class="wrap">
-<h1>Nettoyage du disque</h1><div class="sub" id="sub"></div>
-<div id="wait">Analyse du dossier personnel…</div>
+:root{color-scheme:light dark;
+--bg:#f5f4f0;--ink:#1c1b18;--mute:#65625a;--line:#dedbd2;--soft:#ebe9e2;--raise:#fff;
+--d1:#e9e6de;--d2:#dedad0;--d3:#d2cdc1;--other:#efede6;
+--safe:#187a45;--safe-t:#c5e6d1;--safe-i:#0f5a31;--rev:#a85408;--rev-t:#f7ddb8;--rev-i:#7a3c04;--own-t:#cfdcf0;--own-i:#234a80;--bad:#b3261e;--on:#fff}
+@media (prefers-color-scheme:dark){:root{
+--bg:#161513;--ink:#eeebe3;--mute:#a5a196;--line:#34322d;--soft:#23211e;--raise:#201f1c;
+--d1:#25231f;--d2:#312f2a;--d3:#3e3b35;--other:#1e1c1a;
+--safe:#4fc583;--safe-t:#1d4730;--safe-i:#b7edcd;--rev:#f0a24a;--rev-t:#54370f;--rev-i:#ffdcae;--own-t:#28405f;--own-i:#cfe0fa;--bad:#ff8f85;--on:#10110f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0;font-size:inherit;font-weight:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--raise);border-radius:9px;padding:8px 14px;min-height:38px;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.mute{color:var(--mute)}
+
+#ui{max-width:1680px;margin:0 auto;padding:18px 24px 20px;min-height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:18px}
+header{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+header h1{font-weight:650;font-size:16px}header .mute{flex:1;min-width:200px;font-size:13px}
+header .btn{padding:6px 12px;min-height:34px}
+
+/* le disque */
+.free{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+.free b{font-size:40px;line-height:1.1;font-weight:680;letter-spacing:-.025em}
+.free b small{font-size:.5em;font-weight:600;letter-spacing:0;margin-left:.2em}
+.free .to{color:var(--safe)}.free .lab{font-size:15px;color:var(--mute)}
+.bar{display:flex;height:26px;margin:12px 0 8px;border-radius:7px;overflow:hidden;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.bar i{display:block;transition:flex-basis .35s cubic-bezier(.3,.7,.3,1);flex:0 0 0;min-width:0}
+.bar .sys{background:var(--d3)}.bar .home{background:var(--mute);opacity:.62}.bar .bin{background:repeating-linear-gradient(-45deg,var(--safe) 0 5px,var(--safe-t) 5px 10px)}.bar .sel{background:var(--safe)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--mute)}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:3px;flex:none}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:24px;min-height:520px;height:calc(100vh - 236px)}
+section{min-width:0;min-height:0;display:flex;flex-direction:column}
+
+/* la carte */
+.crumb{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;min-height:28px;margin-bottom:6px;font-size:13px}
+.crumb button{color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);padding:4px 0}.crumb button:hover{color:var(--ink);text-decoration-color:currentColor}
+.crumb b{font-weight:620}.crumb .sep{color:var(--mute)}
+#map{position:relative;flex:1;min-height:260px;overflow:hidden;border-radius:8px}
+.layer{position:absolute;inset:0;transform-origin:0 0;background:var(--bg)}
+.c{position:absolute;display:block;overflow:hidden;border-radius:4px;background:var(--d1);font-size:12px;line-height:1.3;cursor:default}
+.c.k2{background:var(--d2)}.c.k3{background:var(--d3)}.c.o{background:var(--other);color:var(--mute)}
+button.c{cursor:zoom-in}button.c.r{cursor:pointer}
+.c .n{position:absolute;inset:5px 7px auto;display:flex;gap:6px;white-space:nowrap;pointer-events:none}
+.c .n b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.c .n span{opacity:.78;flex:none}
+.c.leaf .n{display:block}.c.leaf .n b,.c.leaf .n span{display:block}
+.c.safe{background:var(--safe-t);color:var(--safe-i)}.c.rev{background:var(--rev-t);color:var(--rev-i)}.c.own{background:var(--own-t);color:var(--own-i)}
+.c.safe.on{background:var(--safe);color:var(--on)}.c.rev.on{background:var(--rev);color:var(--on)}
+.c.gone{background:repeating-linear-gradient(-45deg,var(--other) 0 6px,var(--d1) 6px 12px);color:var(--mute)}
+.c.hot{box-shadow:inset 0 0 0 2.5px var(--ink);z-index:2}
+button.c:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}button.c:focus-visible{outline-offset:-3px}
+#map .nil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--soft);color:var(--mute);padding:24px}
+.keys.map{margin-top:10px}
+#tip{position:fixed;z-index:9;max-width:360px;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 11px;font-size:12.5px;pointer-events:none;overflow-wrap:anywhere}
+#tip p{opacity:.8}
+
+/* la liste */
+#list{overflow:auto;flex:1;min-height:0;margin:0 -10px;padding:0 10px;scrollbar-gutter:stable}
+.gh{position:sticky;top:0;z-index:1;background:var(--bg);display:grid;grid-template-columns:22px 1fr auto;gap:0 8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-weight:650}
+.gh.nock{grid-template-columns:1fr auto}.gh small{font-weight:400;font-size:12.5px;color:var(--mute);margin-left:6px}
+.g{margin-bottom:20px}.g .why{color:var(--mute);font-size:12.5px;padding:7px 0 3px}
+.it{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.it.nock{grid-template-columns:minmax(0,1fr) auto}
+label.it,label.gh{cursor:pointer}label.it:hover .t{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--mute)}
+.it .t{font-weight:560}.it .s,.gh .s{white-space:nowrap}.it .p,.it .w{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.it.flash{animation:fl 1.4s ease-out}@keyframes fl{0%,40%{background:var(--soft)}}
+.it.gone .t{text-decoration:line-through;text-decoration-color:var(--mute);color:var(--mute)}
+.it .err{color:var(--bad);font-size:12.5px}
+input[type=checkbox]{width:17px;height:17px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+.it .do{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.it .do .btn{padding:3px 10px;min-height:28px;font-size:12.5px}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:5px;padding:4px 7px;overflow-wrap:anywhere}
+details summary{cursor:pointer;padding:7px 0;font-weight:650;border-bottom:1px solid var(--line)}
+.act{display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.act p{flex:1;font-size:13px;color:var(--mute)}.act p b{display:block;color:var(--ink);font-size:15px;font-weight:650}
+
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--raise);color:var(--ink);padding:22px 24px;width:min(560px,calc(100vw - 32px));max-height:min(720px,calc(100vh - 48px));box-shadow:0 24px 70px #0005}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0006}
+dialog h2{font-size:20px;font-weight:660;letter-spacing:-.01em}dialog>p{margin-top:6px;color:var(--mute)}
+dialog ul{list-style:none;margin:14px 0 18px;padding:0;overflow:auto;border-block:1px solid var(--line)}
+dialog li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:0 8px;padding:7px 2px}dialog li+li{border-top:1px solid var(--line)}
+dialog li .p{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}dialog li .st{color:var(--safe);font-weight:700}dialog li.ko .st,dialog li.ko .m{color:var(--bad)}
+dialog .row{display:flex;justify-content:flex-end;gap:10px}
+.spin{display:block;width:12px;height:12px;margin-top:4px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+
+#wait{min-height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;padding:24px}
+#wait b{font-size:44px;font-weight:680;letter-spacing:-.025em;line-height:1.1}
+#wait .run{width:220px;height:4px;border-radius:2px;background:var(--soft);overflow:hidden;margin-top:14px}
+#wait .run i{display:block;width:35%;height:100%;border-radius:2px;background:var(--ink);animation:rn 1.5s ease-in-out infinite}@keyframes rn{from{transform:translateX(-110%)}to{transform:translateX(320%)}}
+@media (max-width:980px){#ui{padding:14px 16px 20px}main{grid-template-columns:minmax(0,1fr);height:auto}#map{flex:none;height:min(62vh,460px)}#list{overflow:visible;margin:0;padding:0}.act{position:sticky;bottom:0;background:var(--bg);padding-bottom:12px;z-index:2}.free b{font-size:32px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}#wait .run i{width:100%;animation:none}.spin{animation:none}}
+</style></head><body>
+<div id="wait" role="status"><b id="wn" hidden></b><span id="wt">Analyse du dossier personnel…</span><div class="run" id="wr"><i></i></div></div>
 <div id="ui" hidden>
-<div class="kpis">
- <div class="k"><div class="l">Libre après nettoyage + Corbeille vidée (estimation)</div><div class="v" id="k1"></div></div>
- <div class="k"><div class="l"><i class="dot" style="background:var(--safe)"></i>Sans risque à retirer</div><div class="v" id="k2"></div></div>
- <div class="k"><div class="l"><i class="dot" style="background:var(--rev)"></i>À examiner</div><div class="v" id="k3"></div></div>
- <div class="k"><div class="l">Non analysé (accès refusé)</div><div class="v" id="k4"></div></div>
+<header><h1>Nettoyage du disque</h1><span class="mute" id="sub"></span><button class="btn" id="again">Relancer l’analyse</button><button class="btn" id="quit">Quitter</button></header>
+<div>
+ <p class="free" id="free" aria-live="polite"></p>
+ <div class="bar" id="bar" aria-hidden="true"><i class="sys"></i><i class="home"></i><i class="bin"></i><i class="sel"></i></div>
+ <div class="keys" id="keys"></div>
 </div>
-<div class="main">
- <div class="panel"><div class="ph"><h2>Explorateur</h2><span class="crumb" style="margin:0">Clic = ouvrir le dossier</span></div>
-  <div class="crumb" id="crumb"></div><div id="tm"></div>
-  <div class="legend"><span><i class="dot" style="background:var(--safe)"></i> hachuré vert : sans risque</span><span><i class="dot" style="background:var(--rev)"></i> hachuré orange : à examiner</span></div></div>
- <div class="panel"><div class="ph"><h2>Recommandations</h2><span id="seltot" class="s"></span></div>
-  <div class="crumb" style="margin:0">Coche les éléments à placer dans la Corbeille.</div>
-  <div id="recs"></div>
-  <div class="bar"><button class="pri" id="go">Mettre à la Corbeille</button><button id="none">Tout décocher</button><button id="again">Relancer l'analyse</button><button id="quit">Quitter</button></div>
-  <pre id="log"></pre>
-  <div class="warn">Rien n'est supprimé sans ta confirmation. Les éléments vont dans la Corbeille (récupérables) : vide-la ensuite pour libérer l'espace. Les dossiers personnels s'ouvrent pour un tri à la main.</div></div>
-</div></div></div>
+<main>
+ <section aria-label="Carte du dossier personnel"><div class="crumb" id="crumb"></div><div id="map"></div><div class="keys map" id="legend"></div></section>
+ <section aria-label="Ce qui peut partir"><div id="list"></div><div class="act"><p id="sel" aria-live="polite"></p><button class="btn go" id="go">Mettre à la Corbeille</button></div></section>
+</main></div>
+<div id="tip" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><ul id="dl"></ul><div class="row"><button class="btn" id="dn">Annuler</button><button class="btn go" id="dy">Mettre à la Corbeille</button></div></dialog>
 <script>
+'use strict';
 const T=new URLSearchParams(location.search).get('t')||'';
 const $=id=>document.getElementById(id);
 const api=(p,b)=>fetch(p,{method:b?'POST':'GET',headers:{'X-Token':T,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=b=>{const g=b/1e9;return g>=10?g.toFixed(0)+' Go':g>=1?g.toFixed(1)+' Go':(b/1e6).toFixed(0)+' Mo'};
+const num=(v,d)=>v.toLocaleString('fr',{maximumFractionDigits:d,minimumFractionDigits:0});
+const parts=b=>b>=9.95e9?[num(b/1e9,0),'Go']:b>=.9995e9?[num(b/1e9,1),'Go']:[num(b/1e6,0),'Mo'];
+const fmt=b=>parts(b).join('\u00a0');
 const sum=a=>a.reduce((x,r)=>x+r.s,0);
+const plural=(n,w)=>`${num(n,0)} ${w}${n>1?'s':''}`;
 const OS={macos:'macOS',windows:'Windows',linux:'Linux'};
 const DEL=new Set(['trash','empty']);
-let D,done=new Set(),sel=new Set(),stack=[];
+let D,done=new Set(),sel=new Set(),failed=new Map(),stack=[],drawn=[];
+
+/* Quatre familles, selon ce que l’application peut faire de l’élément. */
+const GROUPS=[
+ {k:'safe',t:'Sans risque',why:'Des caches et des builds, recréés tout seuls au besoin.',f:r=>DEL.has(r.a)&&r.c==='safe'},
+ {k:'rev',t:'À examiner',why:'Récupérables aussi, mais au prix d’un long téléchargement ou d’une réinstallation.',f:r=>DEL.has(r.a)&&r.c!=='safe'},
+ {k:'cmd',t:'Par une commande',why:'À lancer toi-même dans un terminal : l’application n’exécute rien.',f:r=>r.a==='cmd'},
+ {k:'own',t:'À trier toi-même',why:'Tes fichiers. L’application ouvre le dossier et n’y touche jamais.',f:r=>r.a==='open'}];
+const kind=r=>r.a==='open'?'own':r.c==='safe'?'safe':'rev';
+const chosen=()=>D.recs.filter(r=>sel.has(r.id)&&!done.has(r.id));
 
 async function load(){
- let r;try{r=await api('/api/data')}catch(e){$('wait').textContent='Page expirée : relance l’application ('+e.message+').';return}
- if(r.scanning){$('wait').textContent=`Analyse du dossier personnel… ${(r.dirs||0).toLocaleString('fr')} dossiers parcourus`;setTimeout(load,700);return}
- D=r.data;done=new Set(r.done);stack=[D.tree];
+ let r;try{r=await api('/api/data')}catch(e){stop(`Page expirée : relance l’application (${e.message}).`);return}
+ if(r.scanning){const n=r.dirs||0;$('wn').hidden=!n;$('wn').textContent=num(n,0);$('wt').textContent=n?'dossiers parcourus':'Analyse du dossier personnel…';$('wr').hidden=false;setTimeout(load,500);return}
+ D=r.data;done=new Set(r.done);failed.clear();stack=[D.tree];
  sel=new Set(D.recs.filter(x=>x.c==='safe'&&DEL.has(x.a)&&!done.has(x.id)).map(x=>x.id));
- $('wait').hidden=true;$('ui').hidden=false;render();
+ $('wait').hidden=true;$('ui').hidden=false;
+ $('sub').textContent=`${OS[D.os]||D.os} · analysé le ${new Date(D.at).toLocaleString('fr',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · ${plural(D.files,'dossier')}`;
+ list();draw();totals();
 }
-function render(){
- const live=D.recs.filter(r=>!done.has(r.id)),safe=live.filter(r=>r.c==='safe'),rev=live.filter(r=>r.c==='review');
- $('sub').textContent=`${OS[D.os]||D.os} · analyse du ${new Date(D.at).toLocaleString('fr')} · ${fmt(D.total-D.free)} utilisés sur ${fmt(D.total)} · ${D.files.toLocaleString('fr')} dossiers mesurés`;
- $('k1').innerHTML=`${fmt(D.free+sum(safe))}<small>+${fmt(sum(safe))} (libre : ${fmt(D.free)})</small>`;
- $('k2').innerHTML=`${fmt(sum(safe))}<small>${safe.length} éléments</small>`;
- $('k3').innerHTML=`${fmt(sum(rev))}<small>${rev.length} éléments</small>`;
- const nd=D.deniedCount,court=p=>{const s=p.split('/');return s.length>4?[s[0],s[1],s[2],'…',s[s.length-1]].join('/'):p};
- $('k4').innerHTML=`${nd}<small>${nd>1?'dossiers':'dossier'}</small>`+(nd?`<div class="dn" title="${esc(D.denied.join('\n'))}">${D.denied.slice(0,3).map(p=>esc(court(p))).join('<br>')}${nd>3?'<br>…':''}</div>`:'');
- recs();draw();
+function stop(msg){$('ui').hidden=true;$('wait').hidden=false;$('wn').hidden=$('wr').hidden=true;$('wt').textContent=msg}
+
+// --- le disque ---
+function totals(){
+ const s=sum(chosen()),bin=sum(D.recs.filter(r=>done.has(r.id))),used=Math.max(0,D.total-D.free),home=Math.min(D.tree.s,used),rest=Math.max(0,home-s-bin);
+ const fine=s+bin>0&&s+bin<1e10,big=(b,cls)=>{const[v,u]=fine&&b>=1e9?[num(b/1e9,1),'Go']:parts(b); // un petit gain doit se voir
+  return `<b class="${cls}">${v}<small>${u}</small></b>`};
+ $('free').innerHTML=big(D.free,'')+'<span class="lab">libres</span>'+(s+bin?`<span class="lab" aria-hidden="true">→</span>${big(D.free+s+bin,'to')}<span class="lab">une fois la Corbeille vidée</span>`:'');
+ const w=[used-home,rest,bin,s];[...$('bar').children].forEach((e,i)=>e.style.flexBasis=(D.total?w[i]/D.total*100:0)+'%');
+ const key=(bg,t)=>`<span><i class="sw" style="background:${bg}"></i>${t}</span>`;
+ $('keys').innerHTML=key('var(--d3)',`système et le reste du disque, ${fmt(used-home)}`)+key('color-mix(in srgb,var(--mute) 62%,var(--bg))',`ton dossier personnel, ${fmt(home)}`)+
+  (bin?key('repeating-linear-gradient(-45deg,var(--safe) 0 3px,var(--safe-t) 3px 6px)',`dans la Corbeille, ${fmt(bin)}`):'')+(s?key('var(--safe)',`sélection, ${fmt(s)}`):'')+key('var(--soft);box-shadow:inset 0 0 0 1px var(--mute)',`libre, sur ${fmt(D.total)}`);
+ const n=chosen().length;$('go').disabled=!n;$('sel').innerHTML=n?`<b>${fmt(s)}</b>${plural(n,'élément')} à la Corbeille, récupérables`:'<b>Rien de coché</b>Coche ce qui peut partir';
 }
-// --- treemap squarifiée ---
-const pal=['--t1','--t2','--t3','--t4','--t5','--t6'];
-function squarify(items,x,y,w,h,out){
- if(!items.length)return;const total=items.reduce((a,b)=>a+b.v,0);if(total<=0)return;
- let row=[],i=0;const short=Math.min(w,h);
- const worst=(r,s)=>{const t=r.reduce((a,b)=>a+b.v,0),mx=Math.max(...r.map(e=>e.v)),mn=Math.min(...r.map(e=>e.v));return Math.max(s*s*mx/(t*t),t*t/(s*s*mn))};
- const scale=w*h/total;
- while(i<items.length){const it={...items[i],v:items[i].v*scale};const nr=[...row,it];
-  if(!row.length||worst(nr,short)<=worst(row,short)){row=nr;i++}else break}
- const rt=row.reduce((a,b)=>a+b.v,0);
- if(w>=h){const rw=rt/h;let yy=y;row.forEach(e=>{const eh=e.v/rw;out.push({...e,x,y:yy,w:rw,h:eh});yy+=eh});squarify(items.slice(i),x+rw,y,w-rw,h,out)}
- else{const rh=rt/w;let xx=x;row.forEach(e=>{const ew=e.v/rh;out.push({...e,x:xx,y,w:ew,h:rh});xx+=ew});squarify(items.slice(i),x,y+rh,w,h-rh,out)}
+
+// --- la carte : treemap « squarifiée » à plusieurs niveaux ---
+function squarify(items,x,y,w,h){
+ const out=[];let i=0;const total=items.reduce((a,b)=>a+b.s,0);if(!(total>0)||w<=0||h<=0)return out;
+ const v=items.map(e=>e.s/total*w*h);
+ const worst=(t,mx,mn,s)=>Math.max(s*s*mx/(t*t),t*t/(s*s*mn));
+ while(i<items.length){
+  const s=Math.min(w,h);let j=i,t=0,mx=0,mn=Infinity;
+  while(j<items.length){const nt=t+v[j],nx=Math.max(mx,v[j]),nn=Math.min(mn,v[j]);if(j>i&&worst(nt,nx,nn,s)>worst(t,mx,mn,s))break;t=nt;mx=nx;mn=nn;j++}
+  const band=s?t/s:0;let p=0;
+  for(;i<j;i++){const len=band?v[i]/band:0;out.push(w>=h?{e:items[i],x,y:y+p,w:band,h:len}:{e:items[i],x:x+p,y,w:len,h:band});p+=len}
+  if(w>=h){x+=band;w-=band}else{y+=band;h-=band}
+ }
+ return out;
 }
-function draw(){
- if(!D)return;const recBy=new Map(D.recs.filter(r=>!done.has(r.id)).map(r=>[r.p,r]));
- const n=stack[stack.length-1],el=$('tm');el.innerHTML='';
- const crumb=$('crumb');
- crumb.innerHTML=stack.map((s,i)=>i<stack.length-1?`<a data-i="${i}">${esc(i?s.n:'~')}</a> ›`:`<b>${esc(i?s.n:'~')}</b> · ${fmt(s.s)}`).join(' ');
- crumb.querySelectorAll('a').forEach(a=>a.onclick=()=>{stack=stack.slice(0,+a.dataset.i+1);draw()});
- const kids=(n.c||[{...n,c:null}]).filter(c=>c.s>0).map((c,k)=>({...c,v:c.s,k}));
- const out=[];squarify(kids,0,0,el.clientWidth,el.clientHeight,out);
- out.forEach(c=>{const d=document.createElement('div');const r=recBy.get(c.p);
-  d.className='cell'+(c.c?'':' leaf')+(c.o?' o':'')+(r?(r.c==='safe'?' hs':' hr'):'');
-  d.style.cssText=`left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;background:var(${pal[c.k%pal.length]})`;
-  d.title=`${c.p}\n${fmt(c.s)}${r?'\n→ '+r.t:''}`;
-  if(c.w>46&&c.h>30)d.innerHTML=`<b>${esc(c.n)}</b><span>${fmt(c.s)}</span>`;
-  if(c.c)d.onclick=()=>{stack.push(c);draw()};el.appendChild(d)});
+const HEAD=24,GAP=2,DEEP=5;
+function place(kids,x,y,w,h,level,recs,out){
+ for(const b of squarify(kids,x,y,w,h)){
+  const c=b.e,X=b.x+GAP/2,Y=b.y+GAP/2,W=b.w-GAP,H=b.h-GAP;if(W<3||H<3)continue;
+  const r=recs.get(c.p),inside=c.c&&level<DEEP&&W>(level<3?84:104)&&H>(level<3?64:78)&&!(r&&r.a!=='open');
+  out.push({c,r,x:X,y:Y,w:W,h:H,level,inside});
+  if(inside)place(c.c.filter(k=>k.s>0),X+3,Y+HEAD,W-6,H-HEAD-3,level+1,recs,out);
+ }
 }
-// --- recommandations ---
-function row(r){
- const body=`<div><div class="t">${esc(r.t)}</div><div class="p">${esc(r.p)}</div><div class="n">${esc(r.note)}</div>`+
-  (r.a==='cmd'?`<code>${esc(r.cmd)}</code> <button class="mini" data-copy="${esc(r.id)}">Copier</button>`:'')+
-  (r.a==='open'?`<button class="mini" data-open="${esc(r.id)}">Ouvrir le dossier</button>`:'')+`</div><div class="s">${fmt(r.s)}</div>`;
- const cls='rec'+(done.has(r.id)?' done':'');
- if(DEL.has(r.a)&&!done.has(r.id))return `<label class="${cls}"><input type="checkbox" data-id="${esc(r.id)}" ${sel.has(r.id)?'checked':''}>${body}</label>`;
- return `<div class="${cls}"><span></span>${body}</div>`;
+function paint(q){
+ const {c,r}=q,el=q.el;const gone=r&&done.has(r.id);
+ el.className='c'+(q.level>1?' k'+(q.level%2?3:2):'')+(q.inside?'':' leaf')+(c.o?' o':'')+(r?gone?' gone':' r '+kind(r)+(sel.has(r.id)?' on':''):'');
 }
-function recs(){
- const box=$('recs'),safe=D.recs.filter(r=>r.c==='safe'),rev=D.recs.filter(r=>r.c==='review');
- const sec=(cls,label,list)=>`<div class="sec ${cls}"><span>${label}</span><span>${fmt(sum(list.filter(r=>!done.has(r.id))))}</span></div>`+list.map(row).join('');
- box.innerHTML=(D.recs.length?'':'<div class="n" style="padding:8px">Rien à signaler au-dessus de 20 Mo.</div>')+sec('safe','Sans risque',safe)+sec('review','À examiner',rev)+
-  (D.excluded.length?`<div class="sec ex"><span>Exclu</span><span></span></div>`+D.excluded.map(([p,n])=>`<div class="rec"><span></span><div><div class="p">${esc(p)}</div><div class="n">${esc(n)}</div></div><span></span></div>`).join(''):'');
- box.querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?sel.add(i.dataset.id):sel.delete(i.dataset.id);total()});
- box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=e=>{e.preventDefault();const r=D.recs.find(x=>x.id===b.dataset.copy);navigator.clipboard.writeText(r.cmd).then(()=>{b.textContent='Copié ✓'})});
- box.querySelectorAll('[data-open]').forEach(b=>b.onclick=e=>{e.preventDefault();api('/api/open',{id:b.dataset.open}).catch(err=>log(`✗ ouverture : ${err.message}`,true))});
- total();
+function draw(from){
+ const n=stack[stack.length-1],map=$('map'),W=map.clientWidth,H=map.clientHeight;
+ $('crumb').innerHTML=stack.map((s,i)=>{const t=esc(i?s.n:'Dossier personnel');return i<stack.length-1?`<button data-i="${i}">${t}</button><span class="sep">›</span>`:`<b>${t}</b><span class="mute">${fmt(s.s)}</span>`}).join('');
+ const kids=(n.c||[]).filter(c=>c.s>0),recs=new Map(D.recs.map(r=>[r.p,r]));drawn=[];hot=null;
+ const layer=document.createElement('div');layer.className='layer';
+ if(!kids.length)layer.innerHTML=`<div class="nil"><p>${stack.length>1?'Aucun sous-dossier':'Aucun dossier'} de plus de 40&nbsp;Mo ici.<br>${fmt(n.s)} en petits fichiers.</p></div>`;
+ else place(kids,0,0,W,H,1,recs,drawn);
+ for(const q of drawn){
+  const act=q.c.c||q.r,el=q.el=document.createElement(act?'button':'div');
+  if(act){el.type='button';el.tabIndex=q.level>1?-1:0;el.setAttribute('aria-label',`${q.c.n}, ${fmt(q.c.s)}${q.r?', '+q.r.t:''}`)}
+  el.style.cssText=`left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
+  if(q.w>44&&q.h>(q.inside?0:22))el.innerHTML=`<span class="n"><b>${esc(q.c.n)}</b>${q.inside?q.w>130?`<span>${fmt(q.c.s)}</span>`:'':q.h>38?`<span>${fmt(q.c.s)}</span>`:''}</span>`;
+  paint(q);layer.append(el);
+ }
+ const old=map.querySelector('.layer:last-of-type');map.append(layer);
+ map.querySelectorAll('.layer').forEach(l=>{if(l!==layer&&l!==old)l.remove()});
+ if(!old)return;
+ if(!from||matchMedia('(prefers-reduced-motion:reduce)').matches||!layer.animate){old.remove();return}
+ // Entrer : la case touchée grandit jusqu’à remplir la carte. Sortir : la carte rentre dans sa case.
+ const small=`translate(${from.x}px,${from.y}px) scale(${from.w/W},${from.h/H})`,o={duration:260,easing:'cubic-bezier(.3,.7,.2,1)'};
+ if(from.out){layer.style.zIndex=0;old.style.zIndex=1;old.animate([{transform:'none',opacity:1},{transform:small,opacity:0}],o).onfinish=()=>old.remove()}
+ else{old.style.zIndex=0;layer.style.zIndex=1;layer.animate([{transform:small,opacity:0},{opacity:1,offset:.45},{transform:'none',opacity:1}],o).onfinish=()=>old.remove()}
 }
-function chosen(){return D.recs.filter(r=>sel.has(r.id)&&!done.has(r.id))}
-function total(){const l=chosen();$('seltot').textContent=l.length?`${fmt(sum(l))} sélectionnés`:'';$('go').disabled=!l.length;$('go').textContent=l.length?`Mettre à la Corbeille (${l.length})`:'Mettre à la Corbeille'}
-function log(t,bad){const p=$('log');p.innerHTML+=`<span class="${bad?'ko':''}">${esc(t)}</span>\n`;p.scrollTop=p.scrollHeight}
-$('go').onclick=async()=>{
+function enter(q){
+ // Le chemin entre le dossier affiché et la case touchée, qui peut être plusieurs niveaux plus bas.
+ const trail=[];(function find(n){if(n===q.c)return true;for(const k of n.c||[])if(find(k)){trail.unshift(k);return true}return false})(stack[stack.length-1]);
+ stack=stack.concat(trail);tip();draw(q);
+}
+function leave(i){
+ const child=stack[i+1];if(!child)return;const W=$('map').clientWidth,H=$('map').clientHeight;stack=stack.slice(0,i+1);
+ const probe=[];place((stack[i].c||[]).filter(c=>c.s>0),0,0,W,H,1,new Map(D.recs.map(r=>[r.p,r])),probe);const b=probe.find(q=>q.c===child);
+ tip();draw(b&&{...b,out:true});
+}
+const at=e=>{const el=e.target.closest&&e.target.closest('#map .layer:last-of-type .c');return el&&drawn.find(q=>q.el===el)};
+$('map').onclick=e=>{const q=at(e);if(!q)return;if(q.c.c&&!(q.r&&q.r.a!=='open'))enter(q);else if(q.r)reveal(q.r)};
+$('crumb').onclick=e=>{const b=e.target.closest('button');if(b)leave(+b.dataset.i)};
+addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='Backspace')&&D&&!$('dlg').open&&stack.length>1&&!$('ui').hidden){e.preventDefault();leave(stack.length-2)}});
+function tip(q,e){
+ const t=$('tip');t.hidden=!q;if(!q)return;
+ const up=stack[stack.length-1],r=q.r,pct=up.s?q.c.s/up.s*100:0;
+ t.innerHTML=`<b>${esc(q.c.o?'Le reste, en petits dossiers':q.c.p)}</b><p>${fmt(q.c.s)}, ${pct<1?'moins de 1':num(pct,0)}&nbsp;% de ${esc(stack.length>1?up.n:'ton dossier personnel')}</p>`+(r?`<p>${done.has(r.id)?'Dans la Corbeille':esc(r.t)+' : '+esc(r.note)}</p>`:'');
+ const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-w-8))+'px';t.style.top=(e.clientY+20+h>innerHeight?e.clientY-h-12:e.clientY+20)+'px';
+}
+$('map').onpointermove=e=>{if(e.pointerType!=='touch')tip(at(e),e)};$('map').onpointerleave=()=>tip();
+$('legend').innerHTML=[['linear-gradient(135deg,var(--safe) 50%,var(--rev) 50%)','coché'],['var(--safe-t)','sans risque'],['var(--rev-t)','à examiner'],['var(--own-t)','à trier toi-même'],['var(--d2)','le reste']].map(([v,t])=>`<span><i class="sw" style="background:${v}"></i>${t}</span>`).join('');
+/* Survoler une ligne montre sa case, ou le dossier visible qui la contient. */
+let hot=null;
+function light(r){if(hot)hot.classList.remove('hot');hot=null;if(!r)return;let best=null;for(const q of drawn)if(!q.c.o&&(q.c.p===r.p||r.p.startsWith(q.c.p+'/'))&&(!best||q.c.p.length>best.c.p.length))best=q;if(best)(hot=best.el).classList.add('hot')}
+
+// --- la liste ---
+const short=p=>{if(p.length<=64)return p;const s=p.split('/');while(s.length>4&&s.join('/').length>60)s.splice(Math.floor(s.length/2),1);s.splice(Math.floor(s.length/2),0,'…');return s.join('/')};
+function item(r){
+ const gone=done.has(r.id),box=DEL.has(r.a),err=failed.get(r.id);
+ const body=`<div><div class="t">${esc(r.t)}</div><div class="w">${gone?'Dans la Corbeille':esc(r.note)}</div><div class="p" title="${esc(r.p)}">${esc(short(r.p))}</div>`+
+  (err?`<div class="err">Pas déplacé : ${esc(err)}</div>`:'')+
+  (r.a==='cmd'?`<div class="do"><code>${esc(r.cmd)}</code><button class="btn" data-copy="${r.id}">Copier</button></div>`:'')+
+  (r.a==='open'?`<div class="do"><button class="btn" data-open="${r.id}">Ouvrir le dossier</button></div>`:'')+`</div><span class="s">${fmt(r.s)}</span>`;
+ if(!box)return `<div class="it nock" data-r="${r.id}">${body}</div>`;
+ return `<label class="it${gone?' gone':''}" data-r="${r.id}"><input type="checkbox" data-id="${r.id}" ${gone?'disabled':''} ${sel.has(r.id)&&!gone?'checked':''}>${body}</label>`;
+}
+function list(){
+ const html=GROUPS.map(g=>{const l=D.recs.filter(g.f);if(!l.length)return '';const ck=g.k==='safe'||g.k==='rev',left=l.filter(r=>!done.has(r.id));
+  const head=`<span>${g.t}<small>${plural(l.length,'élément')}</small></span><span class="s">${left.length?fmt(sum(left)):'fait'}</span>`;
+  return `<div class="g">${ck?`<label class="gh"><input type="checkbox" data-all="${g.k}" aria-label="Tout cocher : ${g.t}" ${left.length?'':'disabled'}>${head}</label>`:`<div class="gh nock">${head}</div>`}<p class="why">${g.why}</p>${l.map(item).join('')}</div>`}).join('');
+ const off=D.excluded.map(([p,n])=>`<div class="it nock"><div><div class="t">${esc(p)}</div><div class="w">${esc(n)}</div></div></div>`).join('');
+ const no=D.deniedCount?`<details class="g"><summary>Non analysé : ${plural(D.deniedCount,'dossier')}</summary><p class="why">${D.os==='macos'?'macOS a refusé l’accès. Pour les compter : Réglages › Confidentialité et sécurité › Accès complet au disque, puis ajoute ton terminal et relance.':'Le système a refusé l’accès à ces dossiers.'}</p>${D.denied.map(p=>`<div class="it nock"><div class="p">${esc(p)}</div></div>`).join('')}${D.deniedCount>D.denied.length?`<p class="why">et ${D.deniedCount-D.denied.length} autres.</p>`:''}</details>`:'';
+ $('list').innerHTML=(D.recs.length?'':'<div class="g"><div class="gh nock"><span>Rien à nettoyer</span></div><p class="why">Aucun cache ni build de plus de 20&nbsp;Mo dans ton dossier personnel.</p></div>')+html+(off?`<details class="g"><summary>Jamais proposé</summary>${off}</details>`:'')+no;
+ document.querySelector('.act').hidden=!D.recs.some(r=>DEL.has(r.a));heads();
+}
+function heads(){document.querySelectorAll('[data-all]').forEach(b=>{const l=D.recs.filter(r=>GROUPS.find(g=>g.k===b.dataset.all).f(r)&&!done.has(r.id)),n=l.filter(r=>sel.has(r.id)).length;b.checked=!!l.length&&n===l.length;b.indeterminate=n>0&&n<l.length})}
+const L=$('list');
+L.onchange=e=>{const b=e.target;if(b.dataset.id)b.checked?sel.add(b.dataset.id):sel.delete(b.dataset.id);
+ else if(b.dataset.all){D.recs.filter(GROUPS.find(g=>g.k===b.dataset.all).f).forEach(r=>{if(done.has(r.id))return;b.checked?sel.add(r.id):sel.delete(r.id)});L.querySelectorAll('[data-id]').forEach(i=>i.checked=sel.has(i.dataset.id))}
+ heads();drawn.forEach(paint);totals()};
+L.onclick=async e=>{const c=e.target.closest('[data-copy]'),o=e.target.closest('[data-open]');
+ if(c){const r=D.recs.find(x=>x.id===c.dataset.copy);try{await navigator.clipboard.writeText(r.cmd);c.textContent='Copié'}catch{getSelection().selectAllChildren(c.previousElementSibling);c.textContent='Sélectionné'}setTimeout(()=>c.textContent='Copier',1800)}
+ if(o)try{await api('/api/open',{id:o.dataset.open})}catch(err){o.insertAdjacentHTML('afterend',`<span class="err">Impossible de l’ouvrir : ${esc(err.message)}</span>`);o.disabled=true}};
+L.onpointerover=e=>{const r=e.target.closest('[data-r]');light(r&&D.recs.find(x=>x.id===r.dataset.r))};L.onpointerleave=()=>light();
+function reveal(r){const el=L.querySelector(`[data-r="${r.id}"]`);if(!el)return;el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');const b=el.querySelector('input,button');if(b)b.focus({preventScroll:true})}
+
+// --- mettre à la Corbeille ---
+let busy=false;
+$('go').onclick=()=>{
  const l=chosen();if(!l.length)return;
- if(!confirm(`Placer ${l.length} élément(s), ${fmt(sum(l))}, dans la Corbeille ?\n\n`+l.map(r=>'• '+r.p).join('\n')))return;
- $('go').disabled=true;
- try{const r=await api('/api/trash',{ids:l.map(x=>x.id)});
-  for(const x of r.results){const rec=D.recs.find(y=>y.id===x.id);if(x.ok){done.add(x.id);sel.delete(x.id)}log(`${x.ok?'✓':'✗'} ${rec.p}${x.msg?' — '+x.msg:''}`,!x.ok)}
-  log('Vide la Corbeille pour libérer l’espace.');
- }catch(e){log('✗ '+e.message,true)}
- render();
+ $('dt').textContent=`Mettre ${fmt(sum(l))} à la Corbeille ?`;$('dp').textContent=`${plural(l.length,'élément')}. Tu peux les récupérer tant que la Corbeille n’est pas vidée.`;
+ $('dl').innerHTML=l.map(r=>`<li data-l="${r.id}"><span class="st"></span><div>${esc(r.t)}<div class="p">${esc(r.p)}</div></div><span>${fmt(r.s)}</span></li>`).join('');$('dl').scrollTop=0;
+ $('dn').hidden=false;$('dn').textContent='Annuler';$('dy').hidden=$('dy').disabled=false;$('dy').textContent='Mettre à la Corbeille';$('dlg').showModal();$('dn').focus();
 };
-$('none').onclick=()=>{sel.clear();recs()};
-$('again').onclick=()=>api('/api/rescan',{}).then(()=>{$('ui').hidden=true;$('wait').hidden=false;$('log').innerHTML='';load()});
-$('quit').onclick=()=>api('/api/quit',{}).finally(()=>{document.body.innerHTML='<div id="wait">Application arrêtée. Tu peux fermer cet onglet.</div>'});
-addEventListener('resize',draw);
-if(!T)$('wait').textContent='Ouvre la page depuis l’application (adresse affichée dans le terminal).';else load();
+$('dn').onclick=()=>$('dlg').close();$('dlg').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+$('dy').onclick=async()=>{
+ const l=chosen();busy=true;$('dy').disabled=true;$('dn').hidden=true;let ok=0,size=0,n=0;
+ for(const r of l){ // un par un : on voit où ça en est, et un échec n’arrête pas le reste
+  const li=$('dl').querySelector(`[data-l="${r.id}"]`),st=li.querySelector('.st');st.innerHTML='<i class="spin"></i>';$('dy').textContent=`${++n} sur ${l.length}…`;li.scrollIntoView({block:'nearest'});
+  let x;try{x=(await api('/api/trash',{ids:[r.id]})).results[0]}catch(e){x={ok:false,msg:e.message}}
+  sel.delete(r.id);if(x.ok){done.add(r.id);failed.delete(r.id);ok++;size+=r.s}else failed.set(r.id,x.msg||'erreur inconnue');
+  st.textContent=x.ok?'✓':'✕';li.classList.toggle('ko',!x.ok);if(x.msg)li.children[1].insertAdjacentHTML('beforeend',`<div class="p m">${esc(x.msg)}</div>`);
+ }
+ busy=false;const ko=l.length-ok;
+ $('dt').textContent=ok?`${fmt(size)} dans la Corbeille`:'Rien n’a été déplacé';
+ $('dp').textContent=(ok?'Vide la Corbeille pour récupérer la place.':'')+(ko?` ${plural(ko,'élément')} ${ko>1?'n’ont':'n’a'} pas pu être ${ko>1?'déplacés':'déplacé'} : la raison est dans la liste.`:'');
+ $('dl').scrollTop=0;const bad=$('dl').querySelector('.ko');if(bad)bad.scrollIntoView({block:'nearest'});
+ $('dy').hidden=true;$('dn').hidden=false;$('dn').textContent='Fermer';$('dn').focus();list();drawn.forEach(paint);totals();
+};
+$('again').onclick=async()=>{try{await api('/api/rescan',{})}catch(e){stop(`Page expirée : relance l’application (${e.message}).`);return}$('ui').hidden=true;$('wait').hidden=false;load()};
+$('quit').onclick=()=>api('/api/quit',{}).catch(()=>{}).finally(()=>stop('Application arrêtée. Tu peux fermer cet onglet.'));
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(D&&!$('ui').hidden)draw()},60)});
+if(T)load();else stop('Ouvre la page depuis l’application : son adresse est affichée dans le terminal.');
 </script></body></html>
