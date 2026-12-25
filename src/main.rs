@@ -168,7 +168,7 @@ fn send(req: Request, code: u16, ctype: &str, body: String) {
         .with_header(Header::from_bytes("Content-Type", ctype).unwrap())
         .with_header(Header::from_bytes("Cache-Control", "no-store").unwrap());
     if ctype.starts_with("text/html") {
-        let csp = "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'";
+        let csp = "default-src 'self'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'";
         resp = resp.with_header(Header::from_bytes("Content-Security-Policy", csp).unwrap());
     }
     let _ = req.respond(resp);
@@ -279,6 +279,9 @@ fn empty(dir: &Path) -> Result<String, String> {
         } else {
             skipped += 1
         }
+    }
+    if ok == 0 && skipped > 0 {
+        return Err(format!("{skipped} éléments en cours d'utilisation"));
     }
     Ok(if skipped > 0 {
         format!("{ok} éléments, {skipped} ignorés (en cours d'utilisation)")
