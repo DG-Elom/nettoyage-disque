@@ -17,3 +17,12 @@ install-path = "CARGO_HOME"
 hosting = "github"
 # Whether to install an updater program
 install-updater = false
+# Build the programs on every pull request, so a broken platform shows up before a tag
+pr-run-mode = "upload"
+# No third-party cache action in the release workflow
+cache-builds = false
+
+# dist 0.32.0 asks for macos-14 by default, which GitHub removed. Apple Silicon machines
+# can also be too busy to start a job, so the program is cross-compiled on an Intel Mac.
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15-intel"
