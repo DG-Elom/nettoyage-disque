@@ -19,6 +19,8 @@ hosting = "github"
 install-updater = false
 # Build the programs on every pull request, so a broken platform shows up before a tag
 pr-run-mode = "upload"
+# No third-party cache action in the release workflow
+cache-builds = false
 
 # GitHub removed the macos-14 machines that dist 0.32.0 asks for by default
 [dist.github-custom-runners]
