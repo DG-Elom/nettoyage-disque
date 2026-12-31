@@ -17,3 +17,9 @@ install-path = "CARGO_HOME"
 hosting = "github"
 # Whether to install an updater program
 install-updater = false
+# Build the programs on every pull request, so a broken platform shows up before a tag
+pr-run-mode = "upload"
+
+# GitHub removed the macos-14 machines that dist 0.32.0 asks for by default
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
