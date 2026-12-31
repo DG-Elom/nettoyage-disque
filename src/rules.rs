@@ -52,7 +52,7 @@ const COMMON: &[Rule] = &[
     r(".cargo/registry/cache", "Archives des crates Cargo", Safe, Trash, "Re-téléchargées au prochain build"),
     r(".bun/install/cache", "Cache Bun", Safe, Trash, "Re-téléchargé à la demande"),
     r(".cache/pre-commit", "Environnements pre-commit", Safe, Trash, "Recréés au prochain commit"),
-    r(".cache/uv", "Cache uv (Python)", Review, Cmd("uv cache prune"), "Peut héberger des environnements en service : « prune » ne retire que l'inutilisé"),
+    r(".cache/uv", "Cache uv (Python)", Review, Cmd("uv cache prune"), "Peut héberger des environnements en service : « prune » ne retire que l’inutilisé"),
     r(".cache/huggingface", "Modèles Hugging Face", Review, Trash, "Re-téléchargement long si un outil les utilise"),
     r(".gradle/caches", "Cache Gradle", Review, Trash, "Re-téléchargé au prochain build Java / Android"),
     r(".m2/repository", "Dépôt Maven local", Review, Trash, "Re-téléchargé au prochain build Java"),
@@ -65,8 +65,8 @@ const COMMON: &[Rule] = &[
 const OS: &[Rule] = &[
     r("Library/Caches/Homebrew", "Cache Homebrew", Safe, Cmd("brew cleanup --prune=all"), "Anciennes versions et téléchargements"),
     r("Library/Developer/Xcode/DerivedData", "Builds Xcode (DerivedData)", Safe, Trash, "Régénérés à la compilation"),
-    r("Library/Logs", "Journaux d'applications", Safe, Empty, "Recréés au besoin"),
-    r("Library/Developer/Xcode/iOS DeviceSupport", "Symboles d'appareils iOS", Review, Trash, "Recréés au branchement d'un iPhone"),
+    r("Library/Logs", "Journaux d’applications", Safe, Empty, "Recréés au besoin"),
+    r("Library/Developer/Xcode/iOS DeviceSupport", "Symboles d’appareils iOS", Review, Trash, "Recréés au branchement d’un iPhone"),
     r("Library/Developer/CoreSimulator/Devices", "Simulateurs iOS", Review, Cmd("xcrun simctl delete unavailable"), "Retire les simulateurs des anciennes versions"),
     r("Library/Application Support/Claude/vm_bundles", "Machine virtuelle de Claude Desktop", Review, Trash, "Re-téléchargée au prochain usage"),
     r("Library/Group Containers/group.net.whatsapp.WhatsApp.shared/Message/Media", "Médias WhatsApp", Review, Open, "Nettoyer depuis WhatsApp › Réglages › Stockage, jamais à la main"),
@@ -75,7 +75,7 @@ const OS: &[Rule] = &[
 
 #[cfg(target_os = "windows")]
 const OS: &[Rule] = &[
-    r("AppData/Local/Temp", "Fichiers temporaires", Safe, Empty, "Les fichiers en cours d'utilisation sont ignorés"),
+    r("AppData/Local/Temp", "Fichiers temporaires", Safe, Empty, "Les fichiers en cours d’utilisation sont ignorés"),
     r("AppData/Local/npm-cache", "Cache npm", Safe, Trash, "Re-téléchargé à la demande"),
     r("AppData/Local/pip/Cache", "Cache pip", Safe, Trash, "Re-téléchargé à la demande"),
     r("AppData/Local/Yarn/Cache", "Cache Yarn", Safe, Trash, "Re-téléchargé à la demande"),
@@ -83,8 +83,8 @@ const OS: &[Rule] = &[
     r("AppData/Local/D3DSCache", "Cache de shaders DirectX", Safe, Empty, "Recréé par les jeux et applications 3D"),
     r("AppData/Local/NVIDIA/DXCache", "Cache de shaders NVIDIA", Safe, Empty, "Recréé par le pilote"),
     r("AppData/Local/Google/Chrome/User Data/Default/Cache", "Cache de Chrome", Safe, Empty, "Fermer Chrome avant"),
-    r("AppData/Local/Microsoft/Edge/User Data/Default/Cache", "Cache d'Edge", Safe, Empty, "Fermer Edge avant"),
-    r("AppData/Local/uv/cache", "Cache uv (Python)", Review, Cmd("uv cache prune"), "Peut héberger des environnements en service : « prune » ne retire que l'inutilisé"),
+    r("AppData/Local/Microsoft/Edge/User Data/Default/Cache", "Cache d’Edge", Safe, Empty, "Fermer Edge avant"),
+    r("AppData/Local/uv/cache", "Cache uv (Python)", Review, Cmd("uv cache prune"), "Peut héberger des environnements en service : « prune » ne retire que l’inutilisé"),
     r("Videos", "Vidéos", Review, Open, "Données personnelles : trier à la main"),
 ];
 
@@ -100,13 +100,13 @@ pub fn children() -> &'static [Children] {
     return &[Children {
         rel: "Library/Caches",
         prefix: "Cache — ",
-        note: "Fermer l'application avant ; recréé automatiquement",
+        note: "Fermer l’application avant ; recréé automatiquement",
         keep: &["CloudKit"],
     }];
     #[cfg(target_os = "windows")]
     return &[];
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    return &[Children { rel: ".cache", prefix: "Cache — ", note: "Fermer l'application avant ; recréé automatiquement", keep: &[] }];
+    return &[Children { rel: ".cache", prefix: "Cache — ", note: "Fermer l’application avant ; recréé automatiquement", keep: &[] }];
 }
 
 /// Affiché dans « Exclu » ; jamais recommandé.
@@ -119,7 +119,7 @@ pub fn excluded() -> &'static [(&'static str, &'static str)] {
     ];
     #[cfg(target_os = "windows")]
     return &[
-        ("OneDrive", "Fichiers à la demande : libérer depuis l'Explorateur (« Libérer de l'espace »)"),
+        ("OneDrive", "Fichiers à la demande : libérer depuis l’Explorateur (« Libérer de l’espace »)"),
         ("AppData/Local/Packages", "Applications du Store : nettoyer depuis Paramètres › Applications"),
     ];
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]

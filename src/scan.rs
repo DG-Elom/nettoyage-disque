@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use rayon::prelude::*;
 use serde::Serialize;
 use serde_json::{json, Value};
 
@@ -50,6 +51,7 @@ struct Ctx<'a> {
     sizes: Mutex<HashMap<PathBuf, u64>>,
     found: Mutex<Vec<Found>>,
     denied: Mutex<Vec<PathBuf>>,
+    #[cfg_attr(not(unix), allow(dead_code))]
     links: Mutex<HashSet<(u64, u64)>>,
     progress: &'a AtomicU64,
 }
@@ -129,32 +131,60 @@ fn name_of(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
-/// Dossiers régénérables reconnus à leur forme ; enregistrés dans `ctx.found`.
+/// Vrai si `dir` est dans un projet de l'utilisateur, et pas dans un outil installé : retirer le
+/// `node_modules` d'une extension d'éditeur ou d'un paquet global casse l'outil pour de bon.
+fn in_project(home: &Path, dir: &Path) -> bool {
+    let Some(rel) = dir.parent().and_then(|p| p.strip_prefix(home).ok()) else { return false };
+    rel.components().enumerate().all(|(i, c)| {
+        let n = c.as_os_str().to_string_lossy();
+        !n.starts_with('.')
+            && n != "node_modules"
+            && (i > 0 || !["Library", "Applications", "AppData", "snap", "go"].contains(&n.as_ref()))
+    })
+}
+
+/// Dossiers régénérables reconnus à leur nom et au fichier de projet voisin.
 fn detect(ctx: &Ctx, dir: &Path) -> bool {
     let Some(name) = dir.file_name().and_then(|n| n.to_str()) else { return false };
     let parent = dir.parent().unwrap_or(dir);
-    let proj = name_of(parent);
-    let hit = match name {
-        "node_modules" if parent.join("package.json").is_file() => {
-            Some((format!("node_modules — {proj}"), Class::Review, "Recréé par npm / pnpm / yarn install"))
+    let beside = |files: &[&str]| files.iter().any(|f| parent.join(f).is_file());
+    let (kind, class, note) = match name {
+        "node_modules" if beside(&["package.json"]) => {
+            ("node_modules", Class::Review, "Recréé par npm / pnpm / yarn install")
         }
-        ".next" if parent.join("package.json").is_file() => {
-            Some((format!("Build Next.js — {proj}"), Class::Safe, "Régénéré par next build / next dev"))
+        ".next" if beside(&["package.json"]) => {
+            ("Build Next.js", Class::Safe, "Régénéré par next build / next dev")
         }
-        "target" if parent.join("Cargo.toml").is_file() => {
-            Some((format!("Build Rust — {proj}"), Class::Safe, "Régénéré par cargo build"))
+        ".nuxt" | ".svelte-kit" | ".turbo" if beside(&["package.json"]) => {
+            ("Build web", Class::Safe, "Régénéré au prochain build")
         }
+        "target" if beside(&["Cargo.toml"]) => ("Build Rust", Class::Safe, "Régénéré par cargo build"),
+        "target" if beside(&["pom.xml"]) => ("Build Maven", Class::Safe, "Régénéré par mvn package"),
+        "build" if beside(&["build.gradle", "build.gradle.kts"]) => {
+            ("Build Gradle", Class::Safe, "Régénéré au prochain build Java / Android")
+        }
+        "build" if beside(&["pubspec.yaml"]) => ("Build Flutter", Class::Safe, "Régénéré par flutter build"),
+        "Pods" if beside(&["Podfile"]) => ("Pods iOS", Class::Review, "Recréé par pod install"),
         ".venv" | "venv" if dir.join("pyvenv.cfg").is_file() => {
-            Some((format!("Environnement Python — {proj}"), Class::Review, "Recréé par uv sync / pip install"))
+            ("Environnement Python", Class::Review, "Recréé par uv sync / pip install")
         }
-        _ => None,
+        _ => return false,
     };
-    match hit {
-        Some((title, class, note)) => {
-            ctx.found.lock().unwrap().push(Found { path: dir.to_path_buf(), title, class, note });
-            true
-        }
-        None => false,
+    if !in_project(ctx.home, dir) {
+        return false;
+    }
+    let title = format!("{kind} — {}", project_name(ctx.home, parent));
+    ctx.found.lock().unwrap().push(Found { path: dir.to_path_buf(), title, class, note });
+    true
+}
+
+/// Nom du projet, précédé de son parent quand il ne dit rien à lui seul (`boutique/web`).
+fn project_name(home: &Path, dir: &Path) -> String {
+    const VAGUE: &[&str] = &["app", "web", "api", "client", "server", "frontend", "backend", "ios", "android", "src"];
+    let name = name_of(dir);
+    match dir.parent().filter(|p| *p != home && VAGUE.contains(&name.as_str())) {
+        Some(p) => format!("{}/{name}", name_of(p)),
+        None => name,
     }
 }
 
@@ -193,22 +223,18 @@ fn entries(ctx: &Ctx, path: &Path) -> (u64, Vec<(PathBuf, u64)>) {
 
 fn walk(ctx: &Ctx, path: &Path, own: u64, depth: usize, in_match: bool) -> (u64, Option<Node>) {
     ctx.progress.fetch_add(1, Ordering::Relaxed);
-    let in_match = in_match || detect(ctx, path);
+    let hit = !in_match && detect(ctx, path);
     let (files, dirs) = entries(ctx, path);
-    let mut total = own + files;
-    let mut kids = Vec::new();
-    for (p, s) in dirs {
-        let (size, node) = walk(ctx, &p, s, depth + 1, in_match);
-        total += size;
-        kids.extend(node);
+    let parts: Vec<(u64, Option<Node>)> =
+        dirs.par_iter().map(|(p, s)| walk(ctx, p, *s, depth + 1, in_match || hit)).collect();
+    let total = own + files + parts.iter().map(|p| p.0).sum::<u64>();
+    if hit || depth <= SIZE_DEPTH {
+        ctx.sizes.lock().unwrap().insert(path.to_path_buf(), total);
     }
-    finish(ctx, path, total, depth, kids)
+    finish(ctx, path, total, depth, parts.into_iter().filter_map(|p| p.1).collect())
 }
 
 fn finish(ctx: &Ctx, path: &Path, total: u64, depth: usize, mut kids: Vec<Node>) -> (u64, Option<Node>) {
-    if depth <= SIZE_DEPTH {
-        ctx.sizes.lock().unwrap().insert(path.to_path_buf(), total);
-    }
     if depth > TREE_DEPTH {
         return (total, None);
     }
@@ -219,26 +245,10 @@ fn finish(ctx: &Ctx, path: &Path, total: u64, depth: usize, mut kids: Vec<Node>)
     let rest = total.saturating_sub(kids.iter().map(|k| k.s).sum());
     if !kids.is_empty() && rest > MIN_NODE {
         kids.push(Node { n: "autres".into(), p: format!("{p}/…"), s: rest, c: vec![], o: true });
+        kids.sort_by_key(|k| std::cmp::Reverse(k.s));
     }
     let n = if depth == 0 { "~".into() } else { name_of(path) };
     (total, Some(Node { n, p, s: total, c: kids, o: false }))
-}
-
-/// Taille d'un dossier hors de la carte déjà mesurée (plus profond que SIZE_DEPTH).
-fn du(path: &Path) -> u64 {
-    let Ok(rd) = fs::read_dir(path) else { return 0 };
-    let mut total = 0;
-    for e in rd.flatten() {
-        let Ok(m) = e.metadata() else { continue };
-        if m.file_type().is_symlink() {
-            continue;
-        }
-        total += alloc(&m);
-        if m.is_dir() {
-            total += du(&e.path());
-        }
-    }
-    total
 }
 
 struct Rec {
@@ -263,25 +273,18 @@ pub fn scan(home: &Path, progress: &AtomicU64) -> ScanResult {
         progress,
     };
 
-    // Un fil par dossier de premier niveau.
-    let (files, top) = entries(&ctx, home);
-    let c = &ctx;
-    let parts: Vec<(u64, Option<Node>)> = std::thread::scope(|s| {
-        let handles: Vec<_> = top.iter().map(|(p, own)| s.spawn(move || walk(c, p, *own, 1, false))).collect();
-        handles.into_iter().map(|h| h.join().unwrap_or((0, None))).collect()
-    });
-    let total = root.as_ref().map(alloc).unwrap_or(0) + files + parts.iter().map(|p| p.0).sum::<u64>();
-    let kids: Vec<Node> = parts.into_iter().filter_map(|p| p.1).collect();
-    let tree = finish(&ctx, home, total, 0, kids).1;
-
+    // Le dossier personnel n'est pas lui-même un build, même s'il s'appelle « target ».
+    let tree = walk(&ctx, home, root.as_ref().map_or(0, alloc), 0, false).1;
     let sizes = ctx.sizes.into_inner().unwrap();
-    let size_of = |p: &Path| sizes.get(p).copied().unwrap_or_else(|| du(p));
     let mut seen = HashSet::new();
     let mut recs: Vec<Rec> = Vec::new();
     let mut push = |recs: &mut Vec<Rec>, path: PathBuf, title: String, class, action, note| {
-        if path.is_dir() && seen.insert(path.clone()) {
-            let size = size_of(&path);
-            recs.push(Rec { path, title, class, action, note, size });
+        // Sans taille mesurée, le dossier est absent, ou c'est un lien ou un autre disque : le retirer
+        // ne libérerait rien ici.
+        if let Some(&size) = sizes.get(&path) {
+            if seen.insert(path.clone()) {
+                recs.push(Rec { path, title, class, action, note, size });
+            }
         }
     };
 
@@ -356,5 +359,121 @@ pub fn scan(home: &Path, progress: &AtomicU64) -> ScanResult {
             "os": std::env::consts::OS,
         }),
         targets,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Home(PathBuf);
+
+    impl Home {
+        fn new(name: &str) -> Self {
+            let dir = std::env::temp_dir().join(format!("nettoyage-disque-{}-{name}", std::process::id()));
+            fs::create_dir_all(&dir).unwrap();
+            Home(dir.canonicalize().unwrap())
+        }
+
+        /// Un fichier de `mb` mégaoctets réellement écrits ; vide si 0.
+        fn file(&self, rel: &str, mb: usize) -> &Self {
+            let p = rel_path(&self.0, rel);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, vec![7u8; mb << 20]).unwrap();
+            self
+        }
+
+        fn scan(&self) -> Value {
+            scan(&self.0, &AtomicU64::new(0)).data
+        }
+
+        fn recs(&self) -> Vec<(String, String, u64)> {
+            let text = |v: &Value| v.as_str().unwrap().to_string();
+            let data = self.scan();
+            let recs = data["recs"].as_array().unwrap();
+            recs.iter().map(|r| (text(&r["p"]), text(&r["t"]), r["s"].as_u64().unwrap() >> 20)).collect()
+        }
+
+        fn paths(&self) -> Vec<String> {
+            self.recs().into_iter().map(|r| r.0).collect()
+        }
+    }
+
+    impl Drop for Home {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn les_builds_d_un_projet_sont_proposes() {
+        let h = Home::new("projets");
+        h.file("code/boutique/web/package.json", 0)
+            .file("code/boutique/web/node_modules/lib/a.js", 21)
+            .file("code/boutique/web/.next/b.js", 22)
+            .file("code/outil/Cargo.toml", 0)
+            .file("code/outil/target/debug/c", 23);
+        let titles: Vec<String> = h.recs().into_iter().map(|r| r.1).collect();
+        // Sans risque d'abord, puis par taille
+        assert_eq!(titles, ["Build Rust — outil", "Build Next.js — boutique/web", "node_modules — boutique/web"]);
+    }
+
+    #[test]
+    fn un_outil_installe_n_est_jamais_propose() {
+        let h = Home::new("outils");
+        for tool in [
+            ".vscode/extensions/ext",
+            ".nvm/versions/node/v22/lib/node_modules/cli",
+            "Library/Application Support/App",
+            "code/projet/node_modules/paquet",
+        ] {
+            h.file(&format!("{tool}/package.json"), 0).file(&format!("{tool}/node_modules/a.js"), 21);
+        }
+        assert_eq!(h.paths(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn un_dossier_target_sans_cargo_toml_est_une_donnee() {
+        let h = Home::new("donnees");
+        h.file("photos/target/a.jpg", 21).file("photos/build/b.jpg", 21);
+        assert_eq!(h.paths(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn un_projet_tres_profond_a_la_bonne_taille() {
+        let h = Home::new("profond");
+        h.file("a/b/c/d/e/f/g/h/i/j/package.json", 0).file("a/b/c/d/e/f/g/h/i/j/node_modules/x/y.js", 21);
+        assert_eq!(h.recs()[0].2, 21);
+    }
+
+    #[test]
+    fn les_petits_dossiers_sont_regroupes_et_la_somme_reste_juste() {
+        let h = Home::new("carte");
+        h.file("gros/a", 45).file("petit1/b", 30).file("petit2/c", 30);
+        let tree = &h.scan()["tree"];
+        let kids = tree["c"].as_array().unwrap();
+        assert_eq!(kids.iter().map(|k| k["n"].as_str().unwrap()).collect::<Vec<_>>(), ["autres", "gros"]);
+        assert_eq!(kids.iter().map(|k| k["s"].as_u64().unwrap()).sum::<u64>(), tree["s"].as_u64().unwrap());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn un_lien_vers_un_autre_dossier_n_est_ni_compte_ni_propose() {
+        let h = Home::new("liens");
+        h.file("ailleurs/_cacache/a", 25);
+        fs::create_dir_all(h.0.join(".npm")).unwrap();
+        std::os::unix::fs::symlink(h.0.join("ailleurs/_cacache"), h.0.join(".npm/_cacache")).unwrap();
+        assert_eq!(h.paths(), Vec::<String>::new());
+        assert_eq!(h.scan()["tree"]["s"].as_u64().unwrap() >> 20, 25);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn un_fichier_a_deux_liens_physiques_est_compte_une_fois() {
+        let h = Home::new("physiques");
+        h.file("magasin/a", 25);
+        fs::create_dir_all(h.0.join("projet")).unwrap();
+        fs::hard_link(h.0.join("magasin/a"), h.0.join("projet/a")).unwrap();
+        assert_eq!(h.scan()["tree"]["s"].as_u64().unwrap() >> 20, 25);
     }
 }

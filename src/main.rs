@@ -168,7 +168,7 @@ fn send(req: Request, code: u16, ctype: &str, body: String) {
         .with_header(Header::from_bytes("Content-Type", ctype).unwrap())
         .with_header(Header::from_bytes("Cache-Control", "no-store").unwrap());
     if ctype.starts_with("text/html") {
-        let csp = "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'";
+        let csp = "default-src 'self'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'";
         resp = resp.with_header(Header::from_bytes("Content-Security-Policy", csp).unwrap());
     }
     let _ = req.respond(resp);
@@ -280,15 +280,36 @@ fn empty(dir: &Path) -> Result<String, String> {
             skipped += 1
         }
     }
+    if ok == 0 && skipped > 0 {
+        return Err(format!("{skipped} éléments en cours d’utilisation"));
+    }
     Ok(if skipped > 0 {
-        format!("{ok} éléments, {skipped} ignorés (en cours d'utilisation)")
+        format!("{ok} éléments, {skipped} ignorés (en cours d’utilisation)")
     } else {
         format!("{ok} éléments")
     })
 }
 
+/// Ce que le gestionnaire de fichiers du système appelle la Corbeille.
+fn trash_place(home: &Path) -> std::ffi::OsString {
+    if cfg!(target_os = "macos") {
+        home.join(".Trash").into()
+    } else if cfg!(windows) {
+        "shell:RecycleBinFolder".into()
+    } else {
+        "trash:///".into()
+    }
+}
+
 fn open_id(app: &Arc<Mutex<App>>, body: &Value) -> (u16, Value, bool) {
     let id = body.get("id").and_then(Value::as_str).unwrap_or("");
+    if id == "trash" {
+        let place = trash_place(&app.lock().unwrap().home);
+        return match open::that(place) {
+            Ok(()) => (200, json!({"ok": true}), false),
+            Err(e) => (500, json!({"error": e.to_string()}), false),
+        };
+    }
     let Some((_, p, _)) = resolve(&app.lock().unwrap(), id) else {
         return (400, json!({"error": format!("élément inconnu : {id}")}), false);
     };
